@@ -65,6 +65,20 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
+            position: relative;
+        }
+        .new-badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: #e53935;
+            color: #fff;
+            font-weight: bold;
+            font-size: 0.75rem;
+            padding: 2px 10px;
+            border-radius: 999px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+            z-index: 1;
         }
         .card-image {
             width: 100%;
@@ -232,6 +246,16 @@
             return `${yyyy}年${mm}月${dd}日`;
         }
 
+        // おかず投稿日時（postedAt）が新着期間内かどうか（null・不正値は false）
+        function isNewPost(postedAt) {
+            if (!postedAt) return false;
+            const posted = new Date(postedAt);
+            if (isNaN(posted.getTime())) return false;
+            const days = (typeof CONFIG !== "undefined" && typeof CONFIG.NEW_BADGE_DAYS === "number")
+                ? CONFIG.NEW_BADGE_DAYS : 10;
+            return (Date.now() - posted.getTime()) <= days * 24 * 60 * 60 * 1000;
+        }
+
         let browserId = localStorage.getItem("browser_id");
         if (!browserId) {
             browserId = 'user_' + Math.random().toString(36).substring(2, 9);
@@ -342,6 +366,7 @@
                     const formattedDate = formatDateTime(rawDate);
 
                     card.innerHTML = `
+                        ${isNewPost(item.postedAt) ? '<span class="new-badge">NEW</span>' : ''}
                         <img src="${imageUrl}" class="card-image" alt="おかず画像" onerror="this.src='https://via.placeholder.com/300?text=No+Image'">
                         <div class="card-content">
                             <div class="meta-info">
