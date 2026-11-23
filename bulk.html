@@ -186,7 +186,7 @@
 
       <div style="margin-top: 16px; display: flex; gap: 8px;">
         <button type="button" onclick="closeBulkConfirmModal()" style="flex: 1; padding: 10px; background: #ccc; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;">戻る</button>
-        <button type="button" onclick="submitBulkOrder()" style="flex: 1; padding: 10px; background: #06c755; color: #fff; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;">申し込む</button>
+        <button type="button" id="bulkSubmitBtn" onclick="submitBulkOrder()" style="flex: 1; padding: 10px; background: #06c755; color: #fff; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;">申し込む</button>
       </div>
     </div>
   </div>
@@ -406,6 +406,14 @@
       };
 
       const url = (typeof GAS_API_URL !== 'undefined') ? GAS_API_URL : "";
+
+      // 二重送信防止：送信中はボタンを無効化する（処理に数秒かかるため、反応がないと誤って再タップされやすい）
+      const submitBtn = document.getElementById('bulkSubmitBtn');
+      if (submitBtn.disabled) return;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "送信中...";
+      const resetSubmitBtn = () => { submitBtn.disabled = false; submitBtn.textContent = "申し込む"; };
+
       fetch(url, {
         method: "POST",
         body: JSON.stringify(payload)
@@ -420,11 +428,13 @@
           document.getElementById('completeMessage').style.display = 'block';
         } else {
           alert("エラー: " + res.message);
+          resetSubmitBtn();
         }
       })
       .catch(err => {
         console.error(err);
         alert("通信エラーが発生しました。");
+        resetSubmitBtn();
       });
     }
 
