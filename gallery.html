@@ -82,9 +82,10 @@
         }
         .card-image {
             width: 100%;
-            height: 200px;
-            object-fit: cover;
+            height: auto;
+            object-fit: contain;
             background-color: #eee;
+            display: block;
         }
         .card-content {
             padding: 14px;
@@ -337,7 +338,7 @@
                     if (imageUrl.includes("drive.google.com")) {
                         const match = imageUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
                         if (match) {
-                            imageUrl = `https://lh3.googleusercontent.com/d/${match[1]}`;
+                            imageUrl = `https://lh3.googleusercontent.com/d/${match[1]}=w1600`;
                         }
                     }
                     
