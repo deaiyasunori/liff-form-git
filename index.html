@@ -186,6 +186,12 @@
       })
       .then(res => res.json())
       .then(data => {
+        if (data.status === 'error') {
+          showAlert(data.message || "この食材は現在お申し込みできません。");
+          btn.disabled = false;
+          btn.textContent = "申し込む";
+          return;
+        }
         document.getElementById('applyForm').style.display = 'none';
         document.getElementById('completeMessage').style.display = 'block';
       })
